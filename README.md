@@ -1,4 +1,4 @@
-﻿# Gk's Blitz Tweaks
+# Gk's Blitz Tweaks
 
 Makes various tweaks to Blitz mode to smoothen out its difficulty and add a bit out variety.
 
@@ -8,3 +8,5 @@ Changes include:
 - Adds additional possible enchantments to be rolled for Enchant reward or to be put on enchanted card rewards
   - Sown: Gain 1 E the first time this card is played
   - Flexing: Gain 3 Strength when this card is played
+- Adds additional cursed enchants that share the spawn chance of the glam enchant
+  - Remove exhaust (SoulsPower)
