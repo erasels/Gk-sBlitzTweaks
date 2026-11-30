@@ -88,3 +88,5 @@ ci/lfs_cache
 
 # Ignore VSCode config so everyone can do their own customizations
 .vscode/
+
+*.pdn
