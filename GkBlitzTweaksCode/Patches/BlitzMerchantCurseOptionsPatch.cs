@@ -9,9 +9,9 @@ using MegaCrit.Sts2.Core.Runs.History;
 
 namespace GkBlitzTweaks.GkBlitzTweaksCode.Patches;
 
-/// <summary>Adds custom enchantment offers to the Blitz merchant's cursed slot and run history</summary>
+/// <summary>Adds custom offers to the Blitz merchant's cursed slot and run history</summary>
 [HarmonyPatch]
-internal static class CursedMerchantEnchantPatch
+internal static class BlitzMerchantCurseOptionsPatch
 {
     private const string ArtPath = "res://GkBlitzTweaks/images/blitz/";
 
@@ -29,15 +29,17 @@ internal static class CursedMerchantEnchantPatch
             .InstructionEnumeration();
     }
 
-    // Split Glam's original weight evenly among Glam and the new eligible enchantments
+    // Modify the roll for the curse option including custom new options
     private static BlitzMerchantEntryType RollCursedEntry(Rng rng, IEnumerable<BlitzMerchantEntryType> vanilla, Player player)
     {
-        var eligible = CursedEnchantOffer.AllEnchants.Where(offer => player.Deck.Cards.Any(offer.Enchantment.CanEnchant)).ToList();
-        if (eligible.Count == 0)
-            return rng.NextItem(vanilla);
+        var enchantOffers = CursedEnchantOffer.AllEnchants.Where(offer => player.Deck.Cards.Any(offer.Enchantment.CanEnchant)).ToList();
+        var independent = vanilla.Append(CursedAmbergrisEntry.CursedAmbergris);
+        if (enchantOffers.Count == 0)
+            return rng.NextItem(independent);
 
-        var enchantments = eligible.Select(offer => offer.Type).Append(BlitzMerchantEntryType.Glam).ToHashSet();
-        var candidates = vanilla.Concat(eligible.Select(offer => offer.Type));
+        // Split Glam's original weight evenly among Glam and the new eligible enchantments
+        var enchantments = enchantOffers.Select(offer => offer.Type).Append(BlitzMerchantEntryType.Glam).ToHashSet();
+        var candidates = independent.Concat(enchantOffers.Select(offer => offer.Type));
         return rng.WeightedNextItem(candidates, type => enchantments.Contains(type) ? 1f / enchantments.Count : 1f);
     }
 
@@ -46,6 +48,14 @@ internal static class CursedMerchantEnchantPatch
     [HarmonyPatch(typeof(BlitzMerchantEntry), nameof(BlitzMerchantEntry.Generate))]
     private static bool CreateEntry(Player player, BlitzMerchantEntryType merchantEntryType, ref BlitzMerchantEntry __result)
     {
+        // Ambergris
+        if (merchantEntryType == CursedAmbergrisEntry.CursedAmbergris)
+        {
+            __result = new CursedAmbergrisEntry(player);
+            return false;
+        }
+        
+        // Enchant
         var offer = CursedEnchantOffer.AllEnchants.FirstOrDefault(candidate => candidate.Type == merchantEntryType);
         if (offer == null)
             return true;
@@ -57,7 +67,7 @@ internal static class CursedMerchantEnchantPatch
     [HarmonyPatch(typeof(BlitzMerchantEntry), nameof(BlitzMerchantEntry.IsCursed), MethodType.Getter)]
     private static void MarkCursed(BlitzMerchantEntry __instance, ref bool __result)
     {
-        __result |= __instance is CursedEnchantEntry;
+        __result |= __instance is CursedEnchantEntry or CursedAmbergrisEntry;
     }
     
     [HarmonyPostfix]
@@ -66,6 +76,8 @@ internal static class CursedMerchantEnchantPatch
     {
         if (__instance is CursedEnchantEntry entry)
             __result = ArtPath + entry.Offer.ArtName + ".png";
+        else if (__instance is CursedAmbergrisEntry)
+            __result = ArtPath + "entry_ambergris.png";
     }
     
     [HarmonyPostfix]
@@ -74,13 +86,20 @@ internal static class CursedMerchantEnchantPatch
     {
         if (__instance is CursedEnchantEntry entry)
             __result = ArtPath + "small_tokens/" + entry.Offer.ArtName + ".png";
+        else if (__instance is CursedAmbergrisEntry)
+            __result = ArtPath + "small_tokens/entry_ambergris.png";
     }
-
-    // Recover the offer's title from the enchantment ID saved with the Glam entry type
+    
     [HarmonyPrefix]
     [HarmonyPatch(typeof(BlitzMerchantEntry), nameof(BlitzMerchantEntry.GetTitleForHistory))]
     private static bool ShowHistoryTitle(BlitzMerchantHistoryEntry entry, ref LocString __result)
     {
+        if (entry.Type == BlitzMerchantEntryType.Potions && entry.modelId == CursedAmbergrisEntry.Potion.Id)
+        {
+            __result = CursedAmbergrisEntry.OfferTitle;
+            return false;
+        }
+        
         if (entry.Type != BlitzMerchantEntryType.Glam || entry.modelId == null)
             return true;
         var offer = CursedEnchantOffer.AllEnchants.FirstOrDefault(candidate => candidate.Enchantment.Id == entry.modelId);

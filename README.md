@@ -10,3 +10,4 @@ Changes include:
   - Flexing: Gain 3 Strength when this card is played
 - Adds additional cursed enchants that share the spawn chance of the glam enchant
   - Remove exhaust (SoulsPower)
+- Curse in exchange for an Ambergris potion
