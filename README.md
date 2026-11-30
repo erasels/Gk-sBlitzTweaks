@@ -3,6 +3,7 @@
 Makes various tweaks to Blitz mode to smoothen out its difficulty and add a bit out variety.
 
 Changes include:
+- Guilty only lasts 3 combats
 - Add 0-3 events to each act, configurable via config (Original code based on Quipsol's Spire Events mod)
 - Adds 2 new starting boons at Neow in Blitz mode (pick 1 of 2 upgraded packs and pick any amount of cards from the next 2 card rewards)
 - Adds additional possible enchantments to be rolled for Enchant reward or to be put on enchanted card rewards
@@ -12,3 +13,7 @@ Changes include:
   - Remove exhaust (SoulsPower)
 - Curse in exchange for an Ambergris potion
 - Adds Quick Smith at Blitz campfires to upgrade 2 random cards in your deck
+
+Additionally, there's also some nice console commands which don't really matter for playing:
+- `blitzreroll` rerolls the current room which basically just refreshes the merchant, chest and events
+- `travel` now allows you to click on a top panel map node to instantly move to it
