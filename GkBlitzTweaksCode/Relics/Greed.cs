@@ -4,12 +4,11 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Helpers;
-using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Models.RelicPools;
 using MegaCrit.Sts2.Core.Rewards;
 using MegaCrit.Sts2.Core.Saves.Runs;
 
-namespace GkBlitzTweaks.GkBlitzTweaksCode;
+namespace GkBlitzTweaks.GkBlitzTweaksCode.Relics;
 
 /// <summary>Lets the player take any cards from their next two card rewards.</summary>
 [Pool(typeof(EventRelicPool))]
