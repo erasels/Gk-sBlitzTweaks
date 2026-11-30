@@ -1,4 +1,5 @@
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Events;
 
 namespace GkBlitzTweaks.GkBlitzTweaksCode;
 
@@ -9,7 +10,10 @@ namespace GkBlitzTweaks.GkBlitzTweaksCode;
 /// </summary>
 public static class AllowedEvents
 {
-    private static readonly Dictionary<Type, bool> Eligibility = new();
+    private static readonly Dictionary<Type, bool> Eligibility = new()
+    {
+        {typeof(TheLegendsWereTrue), false} // Spoils map does nothing in Blitz
+    };
 
     // Check whether a given EventModel can spawn in Blitz with caching
     internal static bool IsAllowed(EventModel eventModel)
