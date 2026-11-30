@@ -1,0 +1,5 @@
+{
+  "OPTION_GK_BLITZ_QUICK_SMITH.name": "快速锻造",
+  "OPTION_GK_BLITZ_QUICK_SMITH.description": "随机升级牌组中的2张牌。",
+  "OPTION_GK_BLITZ_QUICK_SMITH.descriptionDisabled": "牌组中没有可以升级的牌。"
+}

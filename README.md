@@ -11,3 +11,4 @@ Changes include:
 - Adds additional cursed enchants that share the spawn chance of the glam enchant
   - Remove exhaust (SoulsPower)
 - Curse in exchange for an Ambergris potion
+- Adds Quick Smith at Blitz campfires to upgrade 2 random cards in your deck

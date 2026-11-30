@@ -1,0 +1,5 @@
+{
+  "OPTION_GK_BLITZ_QUICK_SMITH.name": "Quick Smith",
+  "OPTION_GK_BLITZ_QUICK_SMITH.description": "[gold]Upgrade[/gold] 2 random cards in your [gold]Deck[/gold].",
+  "OPTION_GK_BLITZ_QUICK_SMITH.descriptionDisabled": "There are no cards in your deck that can be upgraded."
+}
