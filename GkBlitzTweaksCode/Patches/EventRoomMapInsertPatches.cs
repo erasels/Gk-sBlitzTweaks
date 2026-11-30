@@ -5,32 +5,43 @@ using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 
+using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Saves.Runs;
+
 namespace GkBlitzTweaks.GkBlitzTweaksCode.Patches;
 
 // Thanks to Quipsol and Pikube for the Blitz Events code
-/// <summary>
-/// Inserts event (?) Node into Blitz node top-bar panel and map.
-/// </summary>
+[HarmonyPatch(typeof(BlitzActMap))]
 internal static class EventRoomMapInsertPatches
 {
-    // The game owns a static readonly array. A field reference can replace it once
-    // during mod initialization so map generation, relics and other readers share the layout.
-    // TODO: Check compat with Blitz Events mod
+    // This readonly layout is used for map generation and relic calculations
     [UnsafeAccessor(UnsafeAccessorKind.StaticField, Name = nameof(BlitzActMap.pointTypes))]
     private static extern ref MapPointType[] PointTypes(BlitzActMap? declaringType);
 
-    internal static void InsertEventPoint()
-    {
-        // Check if an event was already inserted, no map ref needed
-        ref var pointTypes = ref PointTypes(null);
-        if (Array.IndexOf(pointTypes, MapPointType.Unknown) >= 0) 
-            return;
+    private static MapPointType[]? baseLayout;
 
-        var layout = new List<MapPointType>(pointTypes);
-        var shop = layout.IndexOf(MapPointType.Shop);
+    // Insert event nodes per act so that the current act isn't affected if the player changes the amount via config
+    [HarmonyPrefix]
+    [HarmonyPatch(MethodType.Constructor, typeof(IRunState))]
+    private static void SetNewActLayout()
+    {
+        baseLayout ??= PointTypes(null);
+        var layout = baseLayout.Where(type => type != MapPointType.Unknown).ToList();
+        int shop = layout.IndexOf(MapPointType.Shop);
+        int eventCount = Math.Clamp(Config.BlitzEventNodes, 0, 3);
         // Custom layouts guard. Insert before shop or 3rd or last node
-        layout.Insert(shop >= 0 ? shop : Math.Min(2, layout.Count), MapPointType.Unknown);
-        pointTypes = layout.ToArray();
+        layout.InsertRange(shop >= 0 ? shop : Math.Min(2, layout.Count), Enumerable.Repeat(MapPointType.Unknown, eventCount));
+        PointTypes(null) = layout.ToArray();
+    }
+
+    [HarmonyPrefix]
+    [HarmonyPatch(MethodType.Constructor, typeof(SerializableActMap), typeof(IRunState))]
+    private static void SetSavedActLayout(SerializableActMap saved)
+    {
+        // Keep the original layout when loading, changes should only affect new Blitz acts
+        baseLayout ??= PointTypes(null);
+        PointTypes(null) = saved.Points.OrderBy(point => point.Coord.row)
+            .Select(point => point.PointType).ToArray();
     }
 }
 

@@ -1,5 +1,5 @@
 using System.Reflection;
-using GkBlitzTweaks.GkBlitzTweaksCode.Patches;
+using BaseLib.Config;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
@@ -18,6 +18,7 @@ public partial class MainFile : Node
 
     public static void Initialize()
     {
+        ModConfigRegistry.Register(ModId, new Config());
         var assembly = Assembly.GetExecutingAssembly();
 
         //If you want to use scripts defined in your mod for Godot scenes, uncomment the following line.
@@ -26,6 +27,5 @@ public partial class MainFile : Node
         Harmony harmony = new(ModId);
 
         harmony.PatchAll(assembly);
-        EventRoomMapInsertPatches.InsertEventPoint();
     }
 }

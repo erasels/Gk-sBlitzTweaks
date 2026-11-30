@@ -1,0 +1,5 @@
+{
+  "GKBLITZTWEAKS.mod_title": "Gk's Blitz Tweaks",
+  "GKBLITZTWEAKS-BLITZ_EVENT_NODES.title": "Event nodes per act",
+  "GKBLITZTWEAKS-BLITZ_EVENT_NODES.hover.desc": "Adds consecutive event nodes before the shop. Set to 0 to disable. Changes take effect when the next act begins."
+}

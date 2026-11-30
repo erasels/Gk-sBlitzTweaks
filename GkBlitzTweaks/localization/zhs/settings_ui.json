@@ -1,0 +1,5 @@
+{
+  "GKBLITZTWEAKS.mod_title": "Gk's Blitz Tweaks",
+  "GKBLITZTWEAKS-BLITZ_EVENT_NODES.title": "每幕事件节点数",
+  "GKBLITZTWEAKS-BLITZ_EVENT_NODES.hover.desc": "在商店前连续添加指定数量的事件节点。设为 0 可跳过事件。更改将在下一幕开始时生效。"
+}
