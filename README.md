@@ -12,6 +12,7 @@ Changes include:
 - Adds additional cursed enchants that share the spawn chance of the glam enchant
   - Remove exhaust (SoulsPower)
 - Curse in exchange for an Ambergris potion
+- Blitz merchants always offer card rewards and potions alongside the default rolled 6 (excluding the guarantees)
 - Adds Quick Smith at Blitz campfires to upgrade 2 random cards in your deck
 
 Additionally, there's also some nice console commands which don't really matter for playing:

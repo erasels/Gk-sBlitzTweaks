@@ -1,4 +1,3 @@
-using System.Reflection.Emit;
 using GkBlitzTweaks.GkBlitzTweaksCode.Merchant;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Merchant;
@@ -15,22 +14,8 @@ internal static class BlitzMerchantCurseOptionsPatch
 {
     private const string ArtPath = "res://GkBlitzTweaks/images/blitz/";
 
-    // Pass the player into the cursed-slot draw so it can check their deck
-    [HarmonyTranspiler]
-    [HarmonyPatch(typeof(MerchantInventory), nameof(MerchantInventory.GetBlitzEntries))]
-    private static IEnumerable<CodeInstruction> ExtendCursedRoll(IEnumerable<CodeInstruction> instructions)
-    {
-        var draw = CodeInstruction.Call((Rng rng) => rng.NextItem<BlitzMerchantEntryType>(default!));
-        return new CodeMatcher(instructions)
-            .MatchStartForward(new CodeMatch(instruction => Equals(instruction.operand, draw.operand)))
-            .ThrowIfInvalid("Could not locate the Blitz merchant's cursed-slot draw.")
-            .SetInstructionAndAdvance(new CodeInstruction(OpCodes.Ldarg_0))
-            .Insert(CodeInstruction.Call(() => RollCursedEntry(default!, default!, default!)))
-            .InstructionEnumeration();
-    }
-
     // Modify the roll for the curse option including custom new options
-    private static BlitzMerchantEntryType RollCursedEntry(Rng rng, IEnumerable<BlitzMerchantEntryType> vanilla, Player player)
+    internal static BlitzMerchantEntryType RollCursedEntry(Rng rng, IEnumerable<BlitzMerchantEntryType> vanilla, Player player)
     {
         var enchantOffers = CursedEnchantOffer.AllEnchants.Where(offer => player.Deck.Cards.Any(offer.Enchantment.CanEnchant)).ToList();
         var independent = vanilla.Append(CursedAmbergrisEntry.CursedAmbergris);
