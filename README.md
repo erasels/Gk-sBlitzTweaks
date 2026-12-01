@@ -17,3 +17,9 @@ Changes include:
 Additionally, there's also some nice console commands which don't really matter for playing:
 - `blitzreroll` rerolls the current room which basically just refreshes the merchant, chest and events
 - `travel` now allows you to click on a top panel map node to instantly move to it
+
+Blitz events are automatically filtered, any event that:
+- Has methods for gaining or losing gold
+- References SpoilsMap, FoulPotion or LanternKey
+
+If this automatic filtering isn't enough for a mod-added event they can add compatibility via the methods in `AllowedEvents.cs`

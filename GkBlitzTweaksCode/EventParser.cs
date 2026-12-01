@@ -1,36 +1,41 @@
 using System.Reflection;
-using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Models.Cards;
 using MegaCrit.Sts2.Core.Models.Potions;
+using MegaCrit.Sts2.Core.Models.Relics;
 
 namespace GkBlitzTweaks.GkBlitzTweaksCode;
 
 // Thanks to Quipsol and Pikube for the Blitz Events code
 /// <summary>
-/// Parser for automatic judgment on whether an even is eligible for Blitz mode or not.
-/// Currently, filters events that give or take gold in any option or mention foul potion.
+///     Checks Blitz event eligibility against forbidden types and methods.
 /// </summary>
 public static class EventParser
 {
+    /// Any event that reference one of these types will be filtered by <see cref="MentionsForbiddenType"/>
+    private static readonly HashSet<Type> ForbiddenTypes =
+    [
+        typeof(SpoilsMap),  // TheLegendsWereTrue
+        typeof(FoulPotion), // PotionCourier and FakeMerchant
+        typeof(LanternKey)  // WarHistorianRepy
+    ];
+
+    /// Any event that calls one of these methods will be filtered by <see cref="UsesForbiddenContent"/>
+    private static readonly HashSet<MethodInfo> ForbiddenMethods =
+    [
+        SymbolExtensions.GetMethodInfo(() => PlayerCmd.GainGold(0, null!, false)),
+        SymbolExtensions.GetMethodInfo(() => PlayerCmd.LoseGold(0, null!, 0))
+    ];
+
     internal static bool IsAllowed(Type eventType)
     {
         // Include inherited event options
         for (var type = eventType; type != null && type != typeof(EventModel); type = type.BaseType)
-            foreach (var method in EventMethods(type))
-            {
-                // Harmony needs a method body to decode its IL instructions
-                if (method.ContainsGenericParameters || method.GetMethodBody() == null) 
-                    continue;
-                
-                // One excluded call in any option disqualifies the whole event
-                foreach (var (opcode, operand) in PatchProcessor.ReadMethodBody(method))
-                    if ((opcode == OpCodes.Call || opcode == OpCodes.Callvirt) &&
-                        operand is MethodInfo called && IsExcludedCall(called))
-                        return false;
-            }
+            if (EventMethods(type).Any(UsesForbiddenContent))
+                return false;
 
         return true;
     }
@@ -47,14 +52,35 @@ public static class EventParser
                     yield return method;
     }
 
-    // Check whether the given method contains gold modification or foul potion references
-    // As Blitz has no gold, these need to be excluded.
-    private static bool IsExcludedCall(MethodInfo method)
+    private static bool UsesForbiddenContent(MethodInfo method)
     {
-        if (method.DeclaringType == typeof(PlayerCmd))
-            return method.Name is nameof(PlayerCmd.GainGold) or nameof(PlayerCmd.LoseGold);
+        if (MentionsForbiddenType(method.ReturnType) || method.GetParameters().Any(parameter => MentionsForbiddenType(parameter.ParameterType)))
+            return true;
 
-        // Foul potion check
-        return method.DeclaringType == typeof(ModelDb) && method is { Name: nameof(ModelDb.Potion), IsGenericMethod: true } && method.GetGenericArguments()[0] == typeof(FoulPotion);
+        if (method.ContainsGenericParameters || method.GetMethodBody() is not { } body)
+            return false;
+
+        if (body.LocalVariables.Any(local => MentionsForbiddenType(local.LocalType)))
+            return true;
+
+        return PatchProcessor.GetCurrentInstructions(method).Any(instruction => instruction.operand switch
+        {
+            Type type => MentionsForbiddenType(type),
+            MethodInfo called when ForbiddenMethods.Contains(called) => true,
+            MethodBase called => MentionsForbiddenType(called.DeclaringType) || (called.IsGenericMethod && called.GetGenericArguments().Any(MentionsForbiddenType)),
+            FieldInfo field => MentionsForbiddenType(field.DeclaringType) || MentionsForbiddenType(field.FieldType),
+            _ => false
+        });
+    }
+
+    private static bool MentionsForbiddenType(Type? type)
+    {
+        if (type == null) 
+            return false;
+        if (ForbiddenTypes.Contains(type)) 
+            return true;
+        if (type.HasElementType) 
+            return MentionsForbiddenType(type.GetElementType());
+        return type.IsGenericType && type.GetGenericArguments().Any(MentionsForbiddenType);
     }
 }
