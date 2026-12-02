@@ -3,7 +3,7 @@
   "name": "GkBlitzTweaks",
   "author": "erasels",
   "description": "Tweaks Blitz mode to make it a bit less spikey.",
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "min_game_version": "0.114.0",
   "has_pck": true,
   "has_dll": true,
